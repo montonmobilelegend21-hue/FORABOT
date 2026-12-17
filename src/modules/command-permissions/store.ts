@@ -7,6 +7,7 @@ import { ChannelType, PermissionFlagsBits } from "discord.js";
 export const manageableCommands = [
   { name: "announce", label: "/announce" },
   { name: "download", label: "/download" },
+  { name: "video-download", label: "/video-download" },
   { name: "external-add-music", label: "/external-add-music" },
   { name: "news-source", label: "/news-source" },
   { name: "news-test", label: "/news-test" },

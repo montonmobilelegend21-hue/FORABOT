@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AttachmentBuilder, EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
 import type { ChatInputCommandInteraction } from "discord.js";
-import type { BotCommand } from "../../core/commands/types.js";
-import { isYouTubePlaylistUrl, maxDownloadDurationSeconds, YtDlpYouTubeProvider } from "../music/audio-provider.js";
+import type { BotCommand } from "../../../core/commands/types.js";
+import { isYouTubePlaylistUrl, maxDownloadDurationSeconds, YtDlpYouTubeProvider } from "../../music/audio-provider.js";
 
 const provider = new YtDlpYouTubeProvider();
 const maxUploadBytes = Number(process.env.DISCORD_UPLOAD_LIMIT_MB || 25) * 1024 * 1024;

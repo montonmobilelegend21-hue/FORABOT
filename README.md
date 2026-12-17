@@ -1,6 +1,6 @@
 # FORAGAME Discord Bot
 
-Fondasi bot Discord FORAGAME dengan arsitektur modular monolith. Fase ini menyiapkan TypeScript, Discord.js, Prisma, dan SQLite; fitur bot akan ditambahkan pada fase berikutnya.
+Bot Discord komunitas FORAGAME dengan arsitektur modular monolith berbasis TypeScript, Discord.js, Prisma, dan SQLite. Fitur saat ini mencakup pengelolaan sumber berita dan delivery RSS, musik, permission command, download, dan announce; lihat bagian terkait di bawah untuk konfigurasi dan batasannya.
 
 ## Persyaratan
 
@@ -39,7 +39,7 @@ npm run commands:deploy
 
 Pendaftaran memakai Discord application guild commands untuk guild yang ditentukan oleh `DISCORD_GUILD_ID`. Menjalankan deploy script diperlukan sebelum command tersedia di Discord.
 
-RSS fetcher berjalan otomatis setelah bot Discord siap: satu fetch langsung saat startup, lalu berulang setiap 15 menit. Setiap siklus memproses sumber yang enabled dan menyimpan artikel baru ke SQLite; modul ini belum mengirim artikel ke Discord. Hentikan bot dengan `Ctrl+C` atau `SIGTERM` agar scheduler menunggu siklus aktif dan koneksi Prisma ditutup dengan benar.
+RSS fetcher berjalan otomatis setelah bot Discord siap: satu fetch langsung saat startup, lalu berulang setiap 15 menit. Setiap siklus memproses sumber yang enabled, menyimpan artikel baru ke SQLite, lalu mencoba mengirim artikel yang memenuhi syarat ke channel yang dikonfigurasi. Hentikan bot dengan `Ctrl+C` atau `SIGTERM` agar scheduler menunggu siklus aktif dan koneksi Prisma ditutup dengan benar.
 
 Setiap siklus RSS dilanjutkan dengan Discord Delivery menggunakan channel per source. Konfigurasikan tujuan dengan `/news-source set-channel`, dan hapus tujuannya dengan `/news-source remove-channel`. Delivery melewatkan record `PENDING` yang masih dalam lease 30 menit; record `PENDING` yang lebih lama ditandai `FAILED` untuk dicoba pada siklus berikutnya. Jika bot berhenti setelah Discord menerima pesan tetapi sebelum status `SENT` tersimpan, hasil pengiriman tidak dapat dipastikan dan retry berikutnya berpotensi membuat duplikat.
 
@@ -65,10 +65,14 @@ Install `yt-dlp` and FFmpeg on the bot host and make them available on `PATH`, o
 
 To enable Spotify catalog search from plain text titles, create an app in the Spotify Developer Dashboard and set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `.env`. `SPOTIFY_MARKET` defaults to `ID`; change it to the desired two-letter market code. Direct Spotify track links can use Spotify's oEmbed title lookup if the Web API track endpoint is unavailable. Without credentials, plain title searches continue from the external library to YouTube. Spotify Development Mode currently requires the app owner to have Spotify Premium and limits an app to five users; the bot uses server-to-server Client Credentials for catalog search, not Spotify playback. See [Spotify Search](https://developer.spotify.com/documentation/web-api/reference/search), [Spotify oEmbed](https://developer.spotify.com/documentation/embeds/reference/oembed), [Client Credentials](https://developer.spotify.com/documentation/web-api/tutorials/client-credentials-flow), and the [Development Mode migration guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide).
 
+## Video download
+
+Use `/video-download` with a single HTTPS YouTube video URL to attach an MP4. Playlist links are rejected. The video must be no longer than 30 minutes and fit below `DISCORD_UPLOAD_LIMIT_MB` (default 25 MB, with a small safety margin). `yt-dlp` and FFmpeg must be installed; use `YT_DLP_PATH` and `FFMPEG_PATH` if they are not on `PATH`. The command downloads to a temporary file and removes it after the Discord response. Only download videos you have permission to save.
+
 ## Command permissions
 
 Server administrators with **Manage Server** can use `/command-permission set` to enable or disable a command for `Everyone` or a selected role. To restrict a command to selected roles, disable it for Everyone, then enable it for each allowed role. Role settings override the Everyone setting. Use `/command-permission channel` to enable or disable a slash or music prefix command for all text/voice channels or a specific channel. Repeat the specific-channel setting to configure several channels; a specific channel overrides the type-wide setting. Use `list` to view permissions and `clear` to restore a command's open default. Rules are stored per server in `data/command-permissions.json`.
 
 ## Struktur
 
-Kode aplikasi berada di `src/`, dipisah menjadi `core`, `modules`, `database`, `shared`, dan `config`. Schema dan migrasi berada di `prisma/`; dokumentasi tambahan di `docs/`; pengujian disiapkan di `tests/`.
+Kode aplikasi berada di `src/`, dipisah menjadi `core`, `modules`, `database`, `shared`, dan `config`. Schema dan migrasi berada di `prisma/`; dokumentasi tambahan di `docs/`; tes RSS dan delivery berada di `tests/`.
